@@ -1,9 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\View;
-use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\{Blade, File, View};
+use Illuminate\Support\{ServiceProvider, Str};
 use Illuminate\View\Compilers\BladeCompiler;
 use Illuminate\View\{Factory, FileViewFinder};
+use WireUi\Heroicons\HeroiconsServiceProvider;
 
 it('should register the views path', function () {
     /** @var Factory $view */
@@ -37,7 +38,24 @@ it('should add the publish groups', function () {
     expect(array_key_first($publishGroups['wireui.heroicons.views']))->toBeDirectory();
 
     expect(array_values($publishGroups['wireui.heroicons.config'])[0])->toEndWith('config/wireui/heroicons.php');
-    expect(array_values($publishGroups['wireui.heroicons.views'])[0])->toEndWith('resources/views/vendor/wireui/heroicons');
+    expect(array_values($publishGroups['wireui.heroicons.views'])[0])->toEndWith('resources/views/vendor/heroicons');
+});
+
+it('should use the icons of the application', function () {
+    $directory = sys_get_temp_dir() . '/heroicons-' . getmypid();
+    $published = Str::after(array_values(ServiceProvider::$publishGroups['wireui.heroicons.views'])[0], resource_path('views'));
+
+    File::ensureDirectoryExists("{$directory}{$published}/components/outline");
+    File::put("{$directory}{$published}/components/outline/telescope.blade.php", '<svg>telescope</svg>');
+
+    config()->set('view.paths', [$directory]);
+    (new HeroiconsServiceProvider(app()))->boot();
+
+    $html = Blade::render('<x-icon name="telescope" />');
+
+    File::deleteDirectory($directory);
+
+    expect($html)->toContain('<svg>telescope</svg>');
 });
 
 it('should register the blade components', function () {

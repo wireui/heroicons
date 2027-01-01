@@ -1,7 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\{Collection, Str};
+use Illuminate\Support\Facades\Blade;
 use Symfony\Component\Finder\{Finder, SplFileInfo};
 use WireUi\Heroicons\Icon;
 
@@ -9,7 +9,7 @@ function getIcons(string $variant): Collection
 {
     $iconsPath = str_replace('.', '/', $variant);
 
-    $files = (new Finder())->files()->in(__DIR__ . "/../../src/views/components/{$iconsPath}");
+    $files = (new Finder)->files()->in(__DIR__ . "/../../src/views/components/{$iconsPath}");
 
     return collect($files)->map(fn (SplFileInfo $file) => [
         'icon'    => Str::before($file->getFilename(), '.blade.php'),

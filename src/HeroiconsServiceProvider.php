@@ -24,7 +24,7 @@ class HeroiconsServiceProvider extends ServiceProvider
             'wireui.heroicons.config',
         );
         $this->publishes(
-            ["{$rootDir}/views" => resource_path('views/vendor/wireui/heroicons')],
+            ["{$rootDir}/views" => resource_path('views/vendor/heroicons')],
             'wireui.heroicons.views',
         );
     }
